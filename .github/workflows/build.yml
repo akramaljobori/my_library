@@ -1,0 +1,35 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ -f my_library.zip ]; then
+            unzip -o my_library.zip
+            cp -r my_library/. .
+            rm -rf my_library my_library.zip
+            git config user.name bot
+            git config user.email bot@users.noreply.github.com
+            git add -A
+            git commit -m "Add source code"
+            git push
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create . --platforms=android --project-name my_library
+      - run: rm -f test/widget_test.dart
+      - run: sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+      - run: flutter build apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-library-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
