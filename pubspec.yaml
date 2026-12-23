@@ -1,0 +1,17 @@
+name: my_library
+description: Search books online and save them to a local reading list.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  sqflite: ^2.3.0
+  path: ^1.8.3
+
+flutter:
+  uses-material-design: true
